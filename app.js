@@ -3,14 +3,13 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, collection, query, orderBy, limit, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-// ★ここを自分のFirebaseコンソールの設定に書き換える！
 const firebaseConfig = {
-  apiKey: "あなたのAPIキー",
-  authDomain: "あなたのプロジェクト.firebaseapp.com",
-  projectId: "あなたのプロジェクトID",
-  storageBucket: "あなたのプロジェクト.appspot.com",
-  messagingSenderId: "あなたのSenderID",
-  appId: "あなたのAppID"
+  apiKey: "AIzaSyANdwdHwQ5jcCgOxyTLeo09NE1gytIAbOE",
+  authDomain: "my-farm-game-8eb83.firebaseapp.com",
+  projectId: "my-farm-game-8eb83",
+  storageBucket: "my-farm-game-8eb83.firebasestorage.app",
+  messagingSenderId: "389579875303",
+  appId: "1:389579875303:web:64996ad29486435c5dd342"
 };
 
 const app = initializeApp(firebaseConfig);
