@@ -3,21 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>マイ農園＆カフェ経営ゲーム</title>
-  <link rel="stylesheet" href="style.css">
+  <title>ふわふわマイ農園＆ちびキャラカフェ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
-  <!-- ログイン前の画面（フルスクリーン背景） -->
+  <!-- ログイン前の画面 -->
   <div id="login-section" class="login-screen">
     <div class="login-card">
-      <div class="login-logo">🚜🌻☕</div>
-      <h1>マイ農園＆カフェ</h1>
-      <p>自分だけの畑で作物を育てて、夢の農園カフェをオープンしよう！</p>
-      <button id="login-btn" class="btn primary large">Googleでログインして始める</button>
+      <div class="login-logo">🎀🌻🍓☕</div>
+      <h1>ふわふわマイ農園＆カフェ</h1>
+      <p>かわいい二頭身キャラと一緒に16種類の野菜を育てて、<br>収穫した野菜でおしゃれなカフェを経営しよう！</p>
+      <button id="login-btn" class="btn primary large">🎀 Googleでログインして始める</button>
     </div>
   </div>
 
-  <!-- ログイン後のメイン画面（画面全体を使用） -->
+  <!-- ログイン後のメイン画面 -->
   <div id="game-section" class="app-wrapper" style="display: none;">
     
     <!-- 上部ヘッダーバー -->
@@ -27,7 +28,7 @@
         <div>
           <div class="name-row">
             <span id="display-nickname" class="nickname-text">農園主</span>
-            <span class="level-badge">Lv.<span id="farm-level">1</span></span>
+            <span class="level-badge">⭐ Lv.<span id="farm-level">1</span></span>
           </div>
           <div class="exp-bar-wrap">
             <div id="exp-bar" class="exp-bar-fill"></div>
@@ -36,8 +37,8 @@
       </div>
 
       <div class="header-stats">
-        <div class="stat-pill">💰 <span id="money">100</span> 円</div>
-        <div class="stat-pill">🧺 <span id="total-harvest">0</span> 個</div>
+        <div class="stat-pill">💰 <span id="money">150</span> 円</div>
+        <div class="stat-pill">🧺 累計収穫 <span id="total-harvest">0</span> 個</div>
         <div class="stat-pill">🚿 Lv.<span id="auto-level">0</span></div>
         <button id="logout-btn" class="btn small dark">ログアウト</button>
       </div>
@@ -46,37 +47,36 @@
     <!-- メイン2カラムレイアウト -->
     <main class="main-grid">
       
-      <!-- 左側：リアルな畑エリア -->
+      <!-- 左側：青空とリアルな畑 ＋ カフェ注文エリア -->
       <section class="left-panel">
-        <div class="sky-banner">
-          <div class="sun">☀️</div>
-          <div class="clouds">☁️  ☁️</div>
-          <div class="field-status-tag" id="crop-title">🍅 トマトを育成中（6株）</div>
-        </div>
-
-        <!-- リアルな木の柵と土の畑 -->
-        <div class="wooden-fence">
-          <div class="farm-scene">
-            <!-- かわいいキャラクター表示エリア -->
-            <div class="character-stage">
-              <div id="stage-avatar" class="big-avatar"></div>
-              <div id="speech-bubble" class="speech-bubble">今日もいい天気だね！</div>
-            </div>
-
-            <!-- 9マスのリアルな畝（うね） -->
-            <div id="farm-grid" class="farm-grid">
-              <!-- JSで9マス生成 -->
-            </div>
+        <div class="farm-card-wrapper">
+          <div class="sky-banner">
+            <div class="sun">🌞</div>
+            <div class="clouds">☁️  ☁️  ☁️</div>
+            <div class="field-status-tag" id="crop-title">🍅 トマトを育成中（6株）</div>
           </div>
 
-          <!-- 成長ゲージ -->
-          <div class="growth-panel">
-            <div class="progress-bar">
-              <div id="growth-bar" class="progress-fill"></div>
+          <div class="wooden-fence">
+            <div class="farm-scene">
+              <!-- 二頭身ちびキャラと吹き出し -->
+              <div class="character-stage">
+                <div id="stage-avatar" class="chibi-stage-avatar"></div>
+                <div id="speech-bubble" class="speech-bubble">今日もいい天気だね！水やりしよう♪</div>
+              </div>
+
+              <!-- 9マスのリアルな畝（うね） -->
+              <div id="farm-grid" class="farm-grid"></div>
             </div>
-            <div class="growth-numbers">
-              <span>成長度: <strong id="growth-text">0</strong>%</span>
-              <span>今期の投資額: <strong id="current-cost">0</strong>円</span>
+
+            <!-- 成長ゲージ -->
+            <div class="growth-panel">
+              <div class="progress-bar">
+                <div id="growth-bar" class="progress-fill"></div>
+              </div>
+              <div class="growth-numbers">
+                <span>🌱 成長度: <strong id="growth-text">0</strong>%</span>
+                <span>💴 今期の投資額: <strong id="current-cost">0</strong>円</span>
+              </div>
             </div>
           </div>
         </div>
@@ -88,38 +88,59 @@
           <button id="harvest-btn" class="btn harvest" disabled>🧺 収穫する！<br><small>(100%で可能)</small></button>
         </div>
 
-        <!-- 農園カフェエリア（Lv.3で解放） -->
+        <!-- 農園カフェエリア（Lv.3で解放・お客さんの注文調理システム） -->
         <div id="cafe-section" class="cafe-card locked">
           <div class="cafe-header">
-            <h3>☕ マイ農園カフェ</h3>
+            <h3>☕ マイ農園カフェ（注文キッチン）</h3>
             <span id="cafe-status-badge" class="badge lock">🔒 Lv.3で解放</span>
           </div>
-          <div id="cafe-locked-msg">
-            農園レベルを <strong>Lv.3</strong> まで上げると、採れたて作物を使ったカフェをオープンできます！
+
+          <!-- ロック中の表示 -->
+          <div id="cafe-locked-msg" class="cafe-locked-text">
+            農園レベルを <strong>Lv.3</strong> まで上げるとカフェが解放されます！<br>
+            <small>※カフェが開くまでは、収穫した野菜はそのまま売ってお金を貯めよう！</small>
           </div>
+
+          <!-- 解放後のカフェ注文画面 -->
           <div id="cafe-unlocked-area" style="display: none;">
-            <p class="cafe-desc">カフェ営業中！1秒ごとに自動で売上が入ります。</p>
-            <div class="cafe-info-row">
-              <span>店舗ランク: <strong>Lv.<span id="cafe-level">0</span></strong>（+<span id="cafe-income">0</span>円/秒）</span>
-              <button id="upgrade-cafe-btn" class="btn small cafe-btn">開店/改装 (<span id="cafe-cost">500</span>円)</button>
+            <div id="cafe-closed-box" class="cafe-open-prompt">
+              <p>🎉 カフェの開店準備が整いました！</p>
+              <button id="open-cafe-btn" class="btn primary">✨ カフェをオープンする（開店費 300円）</button>
+            </div>
+
+            <div id="cafe-orders-box" style="display: none;">
+              <div class="cafe-sub-bar">
+                <span>👩‍🍳 お客さんからの注文（野菜を使って高値で売ろう！）</span>
+                <button id="refresh-orders-btn" class="btn small dark">🔄 注文更新</button>
+              </div>
+              <div id="order-list" class="order-list">
+                <!-- JSで注文カードを3件表示 -->
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- 右側：種まき（個数指定）・ショップ・プロフィール・ランキング -->
+      <!-- 右側：倉庫（在庫売却）・種まき・設備・二頭身キャラ選択・ランキング -->
       <section class="right-panel">
         
+        <!-- 収穫した野菜の在庫倉庫 -->
+        <div class="card-box inventory-box">
+          <h3>🧺 収穫倉庫（カフェ材料＆売却）</h3>
+          <p class="small-note">使い切らなかった野菜や急ぎでお金が欲しいときはここで売れるよ！</p>
+          <div id="inventory-list" class="inventory-list">
+            <div class="empty-inv">まだ倉庫に野菜がありません</div>
+          </div>
+        </div>
+
         <!-- 種まき＆個数選択ボックス -->
         <div class="card-box">
-          <h3>🌱 種まき（植える個数を選ぼう！）</h3>
+          <h3>🌱 種まきショップ（全16種類！）</h3>
           <div class="count-selector">
             <label for="plant-count-range">植える数: <strong id="plant-count-label">6</strong> 個（最大9マス）</label>
             <input type="range" id="plant-count-range" min="1" max="9" value="6">
           </div>
-          <div id="seed-list" class="seed-list">
-            <!-- JSで作物リストを自動生成 -->
-          </div>
+          <div id="seed-list" class="seed-list"></div>
         </div>
 
         <!-- 設備強化 -->
@@ -128,27 +149,25 @@
           <div class="shop-item">
             <div>
               <strong>🚿 自動水やりスプリンクラー</strong><br>
-              <small>1秒ごとに成長度が +<span id="auto-power">1</span>% 進む</small>
+              <small>1秒ごとに成長度が自動で進むよ！</small>
             </div>
             <button id="buy-auto-btn" class="btn small primary">強化 (<span id="auto-cost">150</span>円)</button>
           </div>
         </div>
 
-        <!-- プロフィール＆かわいいキャラ変更 -->
+        <!-- プロフィール＆二頭身ちびキャラ変更 -->
         <div class="card-box">
-          <h3>🎨 農園主プロフィール</h3>
+          <h3>🎀 二頭身キャラ＆プロフィール</h3>
           <div class="profile-edit">
             <input type="text" id="nickname-input" placeholder="ニックネーム" maxlength="12">
             <button id="save-profile-btn" class="btn small primary">名前変更</button>
           </div>
-          <div class="avatar-grid" id="avatar-selector">
-            <!-- JSでかわいいキャラボタンを生成 -->
-          </div>
+          <div class="avatar-grid" id="avatar-selector"></div>
         </div>
 
         <!-- ランキング -->
         <div class="card-box">
-          <h3>🏆 全国収穫ランキング TOP5</h3>
+          <h3>👑 全国収穫ランキング TOP5</h3>
           <ol id="ranking-list" class="ranking-list">
             <li>読み込み中...</li>
           </ol>
@@ -158,10 +177,10 @@
     </main>
   </div>
 
-  <!-- 収穫リザルト演出モーダル -->
+  <!-- 収穫リザルト演出モーダル（売るか・倉庫に入れるか選べる！） -->
   <div id="harvest-modal" class="modal-overlay" style="display: none;">
     <div class="modal-card">
-      <div class="confetti">🎉✨🌻✨🎉</div>
+      <div class="confetti">🎉🌸✨🌻✨🌸🎉</div>
       <div id="modal-crop-emoji" class="modal-emoji">🍅</div>
       <h2 id="modal-title">トマトを 6個 収穫！</h2>
       <div class="receipt-box">
@@ -174,20 +193,24 @@
           <strong id="modal-spent" class="minus">-50 円</strong>
         </div>
         <div class="receipt-row">
-          <span>売ってもらえたお金：</span>
-          <strong id="modal-earned" class="plus">+120 円</strong>
+          <span>そのまま売った場合の金額：</span>
+          <strong id="modal-earned" class="plus">+150 円</strong>
         </div>
         <hr>
         <div class="receipt-row total">
-          <span>今回の純利益：</span>
-          <strong id="modal-profit">+70 円</strong>
+          <span>そのまま売った時の利益：</span>
+          <strong id="modal-profit">+100 円</strong>
         </div>
         <div class="receipt-row exp-row">
           <span>獲得経験値：</span>
           <strong id="modal-exp">+30 EXP</strong>
         </div>
       </div>
-      <button id="close-modal-btn" class="btn primary large">やったね！（閉じる）</button>
+
+      <div class="modal-choice-buttons">
+        <button id="harvest-sell-btn" class="btn primary">💰 全部売ってお金にする</button>
+        <button id="harvest-store-btn" class="btn fertilizer">🧺 倉庫にしまう（カフェ用）</button>
+      </div>
     </div>
   </div>
 
