@@ -1,65 +1,56 @@
+
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, collection, query, orderBy, limit, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+// ★ここを自分のFirebaseコンソールの設定に書き換える！
 const firebaseConfig = {
-  apiKey: "AIzaSyANdwdHwQ5jcCgOxyTLeo09NE1gytIAbOE",
-  authDomain: "my-farm-game-8eb83.firebaseapp.com",
-  projectId: "my-farm-game-8eb83",
-  storageBucket: "my-farm-game-8eb83.firebasestorage.app",
-  messagingSenderId: "389579875303",
-  appId: "1:389579875303:web:64996ad29486435c5dd342"
+  apiKey: "あなたのAPIキー",
+  authDomain: "あなたのプロジェクト.firebaseapp.com",
+  projectId: "あなたのプロジェクトID",
+  storageBucket: "あなたのプロジェクト.appspot.com",
+  messagingSenderId: "あなたのSenderID",
+  appId: "あなたのAppID"
 };
 
-// Firebase初期化
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 const provider = new GoogleAuthProvider();
 
-// 作物のデータ設定
+// 作物のデータ設定（1回の収穫で6個とれる設定）
 const CROPS = {
-  tomato: { name: "トマト", seedCost: 0, sellPrice: 100, emoji: "🍅" },
-  mikan:  { name: "みかん", seedCost: 200, sellPrice: 450, emoji: "🍊" },
-  ichigo: { name: "イチゴ", seedCost: 800, sellPrice: 2000, emoji: "🍓" }
+  tomato: { name: "トマト", seedCost: 0, sellPrice: 120, harvestCount: 6, emoji: "🍅" },
+  mikan:  { name: "みかん", seedCost: 200, sellPrice: 500, harvestCount: 6, emoji: "🍊" },
+  ichigo: { name: "イチゴ", seedCost: 800, sellPrice: 2200, harvestCount: 6, emoji: "🍓" }
 };
 
-// ゲームの現在データ
 let currentUser = null;
 let gameData = {
-  displayName: "名無しの農園主",
+  displayName: "農園主",
+  avatar: "👨‍🌾",
   money: 100,
   totalHarvest: 0,
   currentCrop: "tomato",
   growth: 0,
+  currentCost: 0, // 今回の収穫までにかかったお金（種代＋肥料代）
   autoWaterLevel: 0
 };
 
-// 画面要素の取得
 const loginSection = document.getElementById("login-section");
 const gameSection = document.getElementById("game-section");
 
-// ログインボタン
+// ログイン・ログアウト
 document.getElementById("login-btn").addEventListener("click", () => {
-  signInWithPopup(auth, provider).catch((error) => {
-    alert("ログインエラー: " + error.message);
-  });
+  signInWithPopup(auth, provider).catch((error) => alert("ログインエラー: " + error.message));
 });
+document.getElementById("logout-btn").addEventListener("click", () => signOut(auth));
 
-// ログアウトボタン
-document.getElementById("logout-btn").addEventListener("click", () => {
-  signOut(auth);
-});
-
-// ログイン状態の監視
 onAuthStateChanged(auth, async (user) => {
   if (user) {
     currentUser = user;
     loginSection.style.display = "none";
     gameSection.style.display = "block";
-    document.getElementById("user-name").textContent = user.displayName + " の農園";
-    
-    // Firestoreからデータを読み込む
     await loadGameData();
     await loadRanking();
   } else {
@@ -69,55 +60,96 @@ onAuthStateChanged(auth, async (user) => {
   }
 });
 
-// データの読み込み
+// データ読み込み
 async function loadGameData() {
   const docRef = doc(db, "users", currentUser.uid);
   const docSnap = await getDoc(docRef);
 
   if (docSnap.exists()) {
-    gameData = docSnap.data();
+    // 既存データに新しい項目がない場合も安全に読み込む
+    gameData = { ...gameData, ...docSnap.data() };
   } else {
-    // 初回ログイン時は初期データを作成して保存
     gameData.displayName = currentUser.displayName || "農園主";
     await saveGameData();
   }
+  document.getElementById("nickname-input").value = gameData.displayName;
   updateUI();
 }
 
-// データの保存
+// データ保存
 async function saveGameData() {
   if (!currentUser) return;
   const docRef = doc(db, "users", currentUser.uid);
   await setDoc(docRef, gameData);
 }
 
-// 画面の更新
+// ニックネーム保存
+document.getElementById("save-profile-btn").addEventListener("click", async () => {
+  const newName = document.getElementById("nickname-input").value.trim();
+  if (!newName) {
+    alert("ニックネームを入力してね！");
+    return;
+  }
+  gameData.displayName = newName;
+  updateUI();
+  await saveGameData();
+  await loadRanking();
+  showMessage(`ニックネームを「${newName}」に変更したよ！`);
+});
+
+// キャラ（アバター）選択
+window.selectAvatar = async (emoji) => {
+  gameData.avatar = emoji;
+  updateUI();
+  await saveGameData();
+  await loadRanking();
+  showMessage(`キャラクターを ${emoji} に変更したよ！`);
+};
+
+// 画面全体の更新
 function updateUI() {
   const crop = CROPS[gameData.currentCrop];
+
+  // プロフィール＆ステータス
+  document.getElementById("display-nickname").textContent = gameData.displayName;
+  document.getElementById("current-avatar").textContent = gameData.avatar;
+  document.getElementById("farmer-on-field").textContent = gameData.avatar;
   document.getElementById("money").textContent = gameData.money;
   document.getElementById("total-harvest").textContent = gameData.totalHarvest;
   document.getElementById("auto-level").textContent = gameData.autoWaterLevel;
   document.getElementById("auto-cost").textContent = (gameData.autoWaterLevel + 1) * 150;
 
-  document.getElementById("crop-title").textContent = `${crop.name}を育成中`;
+  // 畑のタイトル・ゲージ・費用
+  document.getElementById("crop-title").textContent = `${crop.emoji} ${crop.name}畑`;
   document.getElementById("growth-text").textContent = Math.floor(gameData.growth);
   document.getElementById("growth-bar").style.width = `${gameData.growth}%`;
+  document.getElementById("current-cost").textContent = gameData.currentCost || 0;
 
-  // 成長度に合わせて絵文字を変化させる
-  const emojiEl = document.getElementById("crop-emoji");
-  if (gameData.growth < 40) {
-    emojiEl.textContent = "🌱";
-  } else if (gameData.growth < 100) {
-    emojiEl.textContent = "🌿";
-  } else {
-    emojiEl.textContent = crop.emoji;
+  // 6マスの畑の見た目を成長度に合わせて変える
+  let cellEmoji = "🌱";
+  if (gameData.growth >= 100) {
+    cellEmoji = crop.emoji;
+  } else if (gameData.growth >= 40) {
+    cellEmoji = "🌿";
   }
 
-  // 100%になったら収穫ボタンを有効化
+  const cells = document.querySelectorAll(".soil-cell");
+  cells.forEach((cell) => {
+    cell.textContent = cellEmoji;
+  });
+
   document.getElementById("harvest-btn").disabled = (gameData.growth < 100);
 }
 
-// メッセージ表示
+// 畑のエフェクト演出（水やり・肥料）
+function animateField(effectClass) {
+  const cells = document.querySelectorAll(".soil-cell");
+  cells.forEach((cell) => {
+    cell.classList.add(effectClass);
+    setTimeout(() => cell.classList.remove(effectClass), 250);
+  });
+}
+
 function showMessage(msg) {
   document.getElementById("message-text").textContent = msg;
 }
@@ -126,7 +158,8 @@ function showMessage(msg) {
 document.getElementById("water-btn").addEventListener("click", () => {
   if (gameData.growth >= 100) return;
   gameData.growth = Math.min(100, gameData.growth + 10);
-  showMessage("水をあげた！すくすく育っている！");
+  animateField("watered");
+  showMessage("💧 畑全体に水をまいた！すくすく育っている！");
   updateUI();
 });
 
@@ -138,27 +171,54 @@ document.getElementById("fertilizer-btn").addEventListener("click", () => {
     return;
   }
   gameData.money -= 50;
+  gameData.currentCost = (gameData.currentCost || 0) + 50; // かかった費用に記録
   gameData.growth = Math.min(100, gameData.growth + 30);
-  showMessage("栄養満点の肥料をあげた！");
+  animateField("fertilized");
+  showMessage("✨ 栄養満点の肥料をまいた！（費用 +50円）");
   updateUI();
 });
 
-// 🧺 収穫ボタン（ここでFirestoreに保存！）
+// 🧺 収穫ボタン（リザルト演出モーダルを表示！）
 document.getElementById("harvest-btn").addEventListener("click", async () => {
   if (gameData.growth < 100) return;
   const crop = CROPS[gameData.currentCrop];
-  
-  gameData.money += crop.sellPrice;
-  gameData.totalHarvest += 1;
-  gameData.growth = 0;
 
-  showMessage(`${crop.name}を収穫！ +${crop.sellPrice}円ゲット！`);
+  const count = crop.harvestCount;
+  const spent = gameData.currentCost || 0;
+  const earned = crop.sellPrice;
+  const profit = earned - spent;
+
+  // データ更新
+  gameData.money += earned;
+  gameData.totalHarvest += count;
+  gameData.growth = 0;
+  gameData.currentCost = 0; // 次の育成のために費用リセット
+
+  // モーダルに結果をセットして表示
+  document.getElementById("modal-crop-emoji").textContent = crop.emoji;
+  document.getElementById("modal-title").textContent = `${crop.name}を ${count}個 収穫！`;
+  document.getElementById("modal-count").textContent = `${count} 個`;
+  document.getElementById("modal-spent").textContent = `-${spent} 円`;
+  document.getElementById("modal-earned").textContent = `+${earned} 円`;
+  
+  const profitEl = document.getElementById("modal-profit");
+  profitEl.textContent = (profit >= 0 ? `+${profit} 円` : `${profit} 円`);
+  profitEl.className = (profit >= 0 ? "plus" : "minus");
+
+  document.getElementById("harvest-modal").style.display = "flex";
+
   updateUI();
   await saveGameData();
   await loadRanking();
 });
 
-// 🌱 種を植える（HTMLのonclickから呼ぶためにwindowに登録）
+// リザルト画面を閉じる
+document.getElementById("close-modal-btn").addEventListener("click", () => {
+  document.getElementById("harvest-modal").style.display = "none";
+  showMessage("次の作物を育てよう！");
+});
+
+// 🌱 種を植える
 window.plantCrop = async (cropKey) => {
   const crop = CROPS[cropKey];
   if (gameData.money < crop.seedCost) {
@@ -168,7 +228,8 @@ window.plantCrop = async (cropKey) => {
   gameData.money -= crop.seedCost;
   gameData.currentCrop = cropKey;
   gameData.growth = 0;
-  showMessage(`${crop.name}の種をまきました！`);
+  gameData.currentCost = crop.seedCost; // 種代を今回の費用に記録
+  showMessage(`${crop.emoji} ${crop.name}の種を6マスにまきました！（種代 ${crop.seedCost}円）`);
   updateUI();
   await saveGameData();
 };
@@ -187,7 +248,7 @@ document.getElementById("buy-auto-btn").addEventListener("click", async () => {
   await saveGameData();
 });
 
-// ⏱️ 1秒ごとの自動成長タイマー
+// ⏱️ 1秒ごとの自動成長
 setInterval(() => {
   if (currentUser && gameData.autoWaterLevel > 0 && gameData.growth < 100) {
     gameData.growth = Math.min(100, gameData.growth + gameData.autoWaterLevel);
@@ -195,7 +256,7 @@ setInterval(() => {
   }
 }, 1000);
 
-// 🏆 ランキングの読み込み
+// 🏆 ランキングの読み込み（キャラアイコンも表示！）
 async function loadRanking() {
   const q = query(collection(db, "users"), orderBy("totalHarvest", "desc"), limit(5));
   const querySnapshot = await getDocs(q);
@@ -204,8 +265,9 @@ async function loadRanking() {
 
   querySnapshot.forEach((doc) => {
     const data = doc.data();
+    const avatar = data.avatar || "👨‍🌾";
     const li = document.createElement("li");
-    li.textContent = `${data.displayName} ： ${data.totalHarvest} 個`;
+    li.textContent = `${avatar} ${data.displayName} ： ${data.totalHarvest} 個`;
     rankingList.appendChild(li);
   });
 }
