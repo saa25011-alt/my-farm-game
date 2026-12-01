@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>クリック＆育成！マイ農園ゲーム</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>🌱 マイ農園ゲーム</h1>
+
+    <!-- ログイン前の画面 -->
+    <div id="login-section">
+      <p>Googleアカウントでログインして農園を始めよう！</p>
+      <button id="login-btn" class="btn primary">Googleでログイン</button>
+    </div>
+
+    <!-- ログイン後のゲーム画面 -->
+    <div id="game-section" style="display: none;">
+      <div class="user-bar">
+        <span id="user-name">農園主</span>
+        <button id="logout-btn" class="btn small">ログアウト</button>
+      </div>
+
+      <!-- ステータス表示 -->
+      <div class="status-box">
+        <div>💰 所持金: <span id="money">100</span> 円</div>
+        <div>🧺 累計収穫数: <span id="total-harvest">0</span> 個</div>
+        <div>🚿 自動水やり機: Lv.<span id="auto-level">0</span></div>
+      </div>
+
+      <!-- 畑エリア -->
+      <div class="field-box">
+        <h2 id="crop-title">トマトを育成中</h2>
+        <div id="crop-emoji" class="emoji">🌱</div>
+        <div class="progress-bar">
+          <div id="growth-bar" class="progress-fill"></div>
+        </div>
+        <p>成長度: <span id="growth-text">0</span>%</p>
+        <p id="message-text" class="message">お世話をしよう！</p>
+      </div>
+
+      <!-- アクションボタン -->
+      <div class="action-buttons">
+        <button id="water-btn" class="btn water">💧 水やり (+10%)</button>
+        <button id="fertilizer-btn" class="btn fertilizer">✨ 肥料 (50円 / +30%)</button>
+        <button id="harvest-btn" class="btn harvest" disabled>🧺 収穫する！</button>
+      </div>
+
+      <!-- ショップ＆種まき -->
+      <div class="shop-box">
+        <h3>🏪 種まき・ショップ</h3>
+        <div class="shop-item">
+          <span>🍅 トマト（種代: 0円 / 売値: 100円）</span>
+          <button class="btn small" onclick="plantCrop('tomato')">植える</button>
+        </div>
+        <div class="shop-item">
+          <span>🍊 みかん（種代: 200円 / 売値: 450円）</span>
+          <button class="btn small" onclick="plantCrop('mikan')">植える</button>
+        </div>
+        <div class="shop-item">
+          <span>🍓 イチゴ（種代: 800円 / 売値: 2000円）</span>
+          <button class="btn small" onclick="plantCrop('ichigo')">植える</button>
+        </div>
+        <hr>
+        <div class="shop-item">
+          <span>🚿 自動水やり機LvUP（費用: <span id="auto-cost">150</span>円）</span>
+          <button id="buy-auto-btn" class="btn small primary">強化</button>
+        </div>
+      </div>
+
+      <!-- ランキング（加点要素） -->
+      <div class="ranking-box">
+        <h3>🏆 収穫数ランキング TOP5</h3>
+        <ol id="ranking-list">
+          <li>読み込み中...</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript読み込み -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>
